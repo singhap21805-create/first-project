@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atma AManthan - Study Tracker</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ffb347,#ff6b00);
+min-height:100vh;
+padding:20px;
+color:#222;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+font-size:3rem;
+color:white;
+margin-bottom:20px;
+text-shadow:2px 2px 5px rgba(0,0,0,0.3);
+}
+
+.subtitle{
+text-align:center;
+color:#fff7e6;
+margin-bottom:30px;
+font-size:18px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 5px 20px rgba(0,0,0,0.15);
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:2px solid #ff9a3d;
+border-radius:10px;
+outline:none;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.primary{
+background:#ff6b00;
+color:white;
+}
+
+.primary:hover{
+background:#e65c00;
+}
+
+.delete{
+background:#d62828;
+color:white;
+}
+
+.delete:hover{
+background:#b00020;
+}
+
+.complete{
+background:#2a9d8f;
+color:white;
+}
+
+.complete:hover{
+background:#1f776d;
+}
+
+.mission{
+border-left:8px solid #ff6b00;
+margin-top:15px;
+padding:15px;
+background:#fff7ef;
+border-radius:15px;
+}
+
+.subject{
+margin-top:15px;
+padding:15px;
+background:#fff;
+border-radius:12px;
+border:1px solid #ffd3a3;
+}
+
+.topic{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+margin-top:8px;
+background:#fff8f0;
+border-radius:10px;
+}
+
+.completed{
+text-decoration:line-through;
+color:green;
+font-weight:bold;
+}
+
+.progress{
+margin-top:10px;
+height:22px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+}
+
+.progress-bar{
+height:100%;
+background:linear-gradient(to right,#ff6b00,#ffb347);
+width:0%;
+text-align:center;
+color:white;
+font-weight:bold;
+}
+
+.resource{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#fff7ef;
+padding:12px;
+border-radius:10px;
+margin-top:10px;
+}
+
+a{
+color:#ff6b00;
+font-weight:bold;
+text-decoration:none;
+}
+
+#dashboard{
+display:none;
+}
+
+.welcome{
+font-size:22px;
+font-weight:bold;
+color:#ff6b00;
+margin-bottom:15px;
+text-align:center;
+}
+
+.symbol{
+font-size:40px;
+text-align:center;
+margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🕉 Atma Manthan</h1>
+<p class="subtitle">
+Mythological Study Tracker for Focused Learning & Self Growth
+</p>
+
+<!-- LOGIN -->
+<div class="card" id="loginSection">
+<div class="symbol">🔥</div>
+
+<h2>Student Login</h2>
+
+<input type="text" id="studentName" placeholder="Enter Your Name">
+
+<button class="primary" onclick="login()">
+Enter Your Journey
+</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<div class="card">
+<div class="welcome" id="welcomeText"></div>
+
+<h2>Create Mission</h2>
+
+<input type="text" id="missionInput" placeholder="Mission Name">
+
+<button class="primary" onclick="addMission()">
+Add Mission
+</button>
+<div class="welcome" id="welcomeText"></div>
+
+<button class="delete" onclick="logout()">
+🚪 Logout
+</button>
+
+<br><br>
+</div>
+
+<!-- Missions -->
+<div id="missions"></div>
+
+<!-- Resource Basket -->
+<div class="card">
+<h2>📚 Resource Basket</h2>
+
+<input type="text" id="resourceTitle" placeholder="Resource Name">
+
+<input type="text" id="resourceLink" placeholder="PDF or YouTube Link">
+
+<button class="primary" onclick="addResource()">
+Add Resource
+</button>
+
+<div id="resourceList"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let missions = [];
+let resources = [];
+
+function login(){
+let name=document.getElementById("studentName").value;
+
+if(name===""){
+alert("Please enter your name");
+return;
+}
+
+document.getElementById("loginSection").style.display="none";
+document.getElementById("dashboard").style.display="block";
+
+document.getElementById("welcomeText").innerHTML=
+"Welcome, " + name + " ⚔️ Begin Your Atam Manthan";
+}
+
+function addMission(){
+
+let missionName =
+document.getElementById("missionInput").value;
+
+if(!missionName) return;
+
+missions.push({
+name:missionName,
+subjects:[]
+});
+
+document.getElementById("missionInput").value="";
+renderMissions();
+}
+
+function addSubject(missionIndex){
+
+let subjectInput =
+document.getElementById(
+"subjectInput"+missionIndex
+);
+
+let subjectName = subjectInput.value;
+
+if(!subjectName) return;
+
+missions[missionIndex].subjects.push({
+name:subjectName,
+topics:[]
+});
+
+subjectInput.value="";
+renderMissions();
+}
+
+function addTopic(missionIndex,subjectIndex){
+
+let topicInput=
+document.getElementById(
+"topicInput"+missionIndex+"_"+subjectIndex
+);
+
+let topicName=topicInput.value;
+
+if(!topicName) return;
+
+missions[missionIndex]
+.subjects[subjectIndex]
+.topics.push({
+name:topicName,
+completed:false
+});
+
+topicInput.value="";
+renderMissions();
+}
+
+function toggleTopic(m,s,t){
+
+let topic=
+missions[m]
+.subjects[s]
+.topics[t];
+
+topic.completed=!topic.completed;
+
+renderMissions();
+}
+
+function deleteMission(index){
+missions.splice(index,1);
+renderMissions();
+}
+
+function deleteSubject(m,s){
+missions[m].subjects.splice(s,1);
+renderMissions();
+}
+
+function deleteTopic(m,s,t){
+missions[m].subjects[s].topics.splice(t,1);
+renderMissions();
+}
+
+function calculateProgress(mission){
+
+let total=0;
+let completed=0;
+
+mission.subjects.forEach(subject=>{
+
+subject.topics.forEach(topic=>{
+
+total++;
+
+if(topic.completed)
+completed++;
+
+});
+
+});
+
+if(total===0) return 0;
+
+return Math.round(
+(completed/total)*100
+);
+}
+
+function renderMissions(){
+
+let html="";
+
+missions.forEach((mission,mIndex)=>{
+
+let progress=
+calculateProgress(mission);
+
+html += `
+
+<div class="mission">
+
+<h2>🎯 ${mission.name}</h2>
+
+<button class="delete"
+onclick="deleteMission(${mIndex})">
+Delete Mission
+</button>
+
+<div class="progress">
+<div class="progress-bar"
+style="width:${progress}%">
+${progress}%
+</div>
+</div>
+
+<br>
+
+<input
+id="subjectInput${mIndex}"
+placeholder="Add Subject">
+
+<button class="primary"
+onclick="addSubject(${mIndex})">
+Add Subject
+</button>
+
+`;
+
+mission.subjects.forEach((subject,sIndex)=>{
+
+html += `
+
+<div class="subject">
+
+<h3>📖 ${subject.name}</h3>
+
+<button class="delete"
+onclick="deleteSubject(${mIndex},${sIndex})">
+Delete Subject
+</button>
+
+<br><br>
+
+<input
+id="topicInput${mIndex}_${sIndex}"
+placeholder="Add Topic">
+
+<button class="primary"
+onclick="addTopic(${mIndex},${sIndex})">
+Add Topic
+</button>
+
+`;
+
+subject.topics.forEach((topic,tIndex)=>{
+
+html += `
+
+<div class="topic">
+
+<span class="${
+topic.completed ? "completed" : ""
+}">
+${topic.name}
+</span>
+
+<div>
+
+<button
+class="complete"
+onclick="toggleTopic(${mIndex},${sIndex},${tIndex})">
+${topic.completed ?
+"Completed" :
+"Mark Complete"}
+</button>
+
+<button
+class="delete"
+onclick="deleteTopic(${mIndex},${sIndex},${tIndex})">
+Delete
+</button>
+
+</div>
+
+</div>
+`;
+
+});
+
+html += `</div>`;
+
+});
+
+html += `</div>`;
+});
+
+document.getElementById("missions").innerHTML=html;
+}
+
+function addResource(){
+
+let title=
+document.getElementById("resourceTitle").value;
+
+let link=
+document.getElementById("resourceLink").value;
+
+if(!title || !link) return;
+
+resources.push({
+title:title,
+link:link
+});
+
+document.getElementById("resourceTitle").value="";
+document.getElementById("resourceLink").value="";
+
+renderResources();
+}
+
+function deleteResource(index){
+
+resources.splice(index,1);
+
+renderResources();
+}
+
+function renderResources(){
+
+let html="";
+
+resources.forEach((resource,index)=>{
+
+html += `
+
+<div class="resource">
+
+<div>
+<a href="${resource.link}"
+target="_blank">
+${resource.title}
+</a>
+</div>
+
+<button class="delete"
+onclick="deleteResource(${index})">
+Delete
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("resourceList").innerHTML=html;
+}
+function logout(){
+
+    if(confirm("Are you sure you want to logout?")){
+
+        document.getElementById("dashboard").style.display="none";
+        document.getElementById("loginSection").style.display="block";
+
+        document.getElementById("studentName").value = "";
+
+        document.getElementById("welcomeText").innerHTML = "";
+
+        // Optional: clear all data on logout
+        missions = [];
+        resources = [];
+
+        renderMissions();
+        renderResources();
+    }
+}
+
+</script>
+
+</body>
+</html>
